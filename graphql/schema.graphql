@@ -1,0 +1,11 @@
+type Product {
+    id: ID!
+    shopifyId: String!
+    title: String!
+    price: String!
+    active: Boolean!
+}
+
+type Query {
+    products: [Product!]! @field(resolver: "App\\GraphQL\\Queries\\ProductsResolver")
+}
