@@ -3,9 +3,13 @@
 namespace Tests;
 
 use Application\Product\ProductRepositoryInterface;
+use Application\Product\ProductSyncJobDispatcherInterface;
+use Application\Product\TransactionManagerInterface;
 use Application\Shopify\ShopifyGatewayInterface;
 use Illuminate\Foundation\Application;
 use Infrastructure\Persistence\EloquentProductRepository;
+use Infrastructure\Persistence\LaravelTransactionManager;
+use Infrastructure\Product\LaravelProductSyncJobDispatcher;
 use Infrastructure\Shopify\MockShopifyGateway;
 
 trait CreatesApplication
@@ -27,7 +31,9 @@ trait CreatesApplication
         // Ensure bindings in case cache was already cleared but provider list still wrong
         if (! $app->bound(ProductRepositoryInterface::class)) {
             $app->bind(ProductRepositoryInterface::class, EloquentProductRepository::class);
+            $app->bind(TransactionManagerInterface::class, LaravelTransactionManager::class);
             $app->bind(ShopifyGatewayInterface::class, MockShopifyGateway::class);
+            $app->bind(ProductSyncJobDispatcherInterface::class, LaravelProductSyncJobDispatcher::class);
         }
 
         return $app;

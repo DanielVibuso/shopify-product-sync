@@ -4,8 +4,6 @@ namespace Application\Product;
 
 use Application\Product\Dto\ProductData;
 use Domain\Product\Product;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
 use Throwable;
 
 /**
@@ -17,6 +15,7 @@ final class SyncSingleProductUseCase
 {
     public function __construct(
         private ProductRepositoryInterface $repository,
+        private TransactionManagerInterface $transactionManager,
     ) {
     }
 
@@ -26,7 +25,7 @@ final class SyncSingleProductUseCase
      */
     public function execute(ProductData $data): void
     {
-        DB::transaction(function () use ($data) {
+        $this->transactionManager->transaction(function () use ($data) {
             $product = $this->repository->findByShopifyId($data->shopifyId);
 
             if ($product === null) {

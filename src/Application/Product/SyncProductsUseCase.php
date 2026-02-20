@@ -4,8 +4,6 @@ namespace Application\Product;
 
 use Application\Product\Dto\ProductData;
 use Application\Shopify\ShopifyGatewayInterface;
-use Illuminate\Contracts\Bus\Dispatcher;
-use Infrastructure\Jobs\SyncSingleProductJob;
 
 /**
  * Orchestrates synchronization: fetch from Shopify, map to DTOs, dispatch one job per product.
@@ -15,7 +13,7 @@ final class SyncProductsUseCase
 {
     public function __construct(
         private ShopifyGatewayInterface $shopifyGateway,
-        private Dispatcher $dispatcher,
+        private ProductSyncJobDispatcherInterface $jobDispatcher,
     ) {
     }
 
@@ -30,12 +28,7 @@ final class SyncProductsUseCase
 
         foreach ($rawList as $raw) {
             $dto = $this->mapToProductData($raw);
-            $this->dispatcher->dispatch(new SyncSingleProductJob(
-                shopifyId: $dto->shopifyId,
-                title: $dto->title,
-                price: $dto->price,
-                active: $dto->active,
-            ));
+            $this->jobDispatcher->dispatchSyncJob($dto);
         }
     }
 
