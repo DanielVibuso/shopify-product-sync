@@ -19,7 +19,7 @@ flowchart TB
         SyncProducts["SyncProductsUseCase"]
         SyncSingle["SyncSingleProductUseCase"]
         ListProducts["ListProductsQuery"]
-        Ports["Ports\nProductRepositoryInterface\nShopifyGatewayInterface"]
+        Ports["Ports\nProductRepositoryInterface\nShopifyGatewayInterface\nTransactionManagerInterface"]
     end
 
     subgraph Domain["Domain"]
@@ -133,8 +133,10 @@ sequenceDiagram
 | **Application** | `ListProductsQuery` | Returns all products as `ProductReadDto[]` via repository. |
 | **Application** | `ProductRepositoryInterface` | Port: findByShopifyId, save, listAll. |
 | **Application** | `ShopifyGatewayInterface` | Port: fetchProducts (raw array). |
+| **Application** | `TransactionManagerInterface` | Port: transaction(callback) — abstracts DB transaction logic. |
 | **Domain** | `Product` | Entity with invariants; create, rename, changePrice, setActiveState. |
 | **Infrastructure** | `EloquentProductRepository` | Implements repository with Eloquent/DB. |
+| **Infrastructure** | `LaravelTransactionManager` | Implements transaction manager with Laravel's DB facade. |
 | **Infrastructure** | `MockShopifyGateway` | Implements gateway (Faker); can be swapped for real Shopify API. |
 | **Infrastructure** | `SyncSingleProductJob` | Queued job; builds `ProductData`, calls `SyncSingleProductUseCase`. |
 
@@ -197,6 +199,7 @@ flowchart LR
 Configured in `AppServiceProvider`:
 
 - `ProductRepositoryInterface` → `EloquentProductRepository`
+- `TransactionManagerInterface` → `LaravelTransactionManager`
 - `ShopifyGatewayInterface` → `MockShopifyGateway`
 
 Use cases and resolvers depend on interfaces; the container injects the concrete implementations.
